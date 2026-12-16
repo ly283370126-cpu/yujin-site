@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>雨烬</title>
+  <link rel="stylesheet" href="css/glass.css" />
+</head>
+<body>
+  <!-- 全站真实物理降雨层（仅鼠标与点击波纹范围内的雨滴自身丝滑变为绯红色，无背景红光球） -->
+  <div class="rain-flash" id="rain-flash" aria-hidden="true"></div>
+  <canvas class="site-rain" id="site-rain" aria-hidden="true"></canvas>
+
+  <!-- 门内展开的电影深景世界（滚动 / 推门进入后逐幕呈现，零顶栏文字垃圾！） -->
+  <main class="world" id="world" aria-label="雨烬世界">
+
+    <!-- 幕 01：推门后迎面的高清重绘廊道深景 -->
+    <section class="scene scene-corridor" id="scene-1">
+      <div class="scene-bg" data-parallax>
+        <img src="assets/regen/corridor_window.jpg" alt="昏暗走廊中前行的女子与暗处窥视的异变体" />
+      </div>
+      <div class="scene-scrim"></div>
+      <div class="scene-hotspots">
+        <a href="character-entity.html" class="spot-left" aria-label="异变体档案"></a>
+        <a href="character-jiang.html" class="spot-right" aria-label="姜彩杉档案"></a>
+      </div>
+    </section>
+
+    <!-- 幕 02：黑雨微观异变 -->
+    <section class="scene scene-micro" id="scene-2">
+      <div class="scene-bg" data-parallax>
+        <img src="assets/regen/scene_micro.jpg" alt="微观细胞异变" loading="lazy" />
+      </div>
+      <div class="scene-scrim scrim-soft"></div>
+      <div class="scene-label rise">
+        <span class="glyph-sub">黑 雨</span>
+      </div>
+    </section>
+
+    <!-- 幕 03：阶梯人物画册（点击进入各自独立角色档案页） -->
+    <section class="cast-stage" id="scene-3">
+      <div class="cast-trio">
+        <a href="character-bai.html" class="portrait-card p-left rise">
+          <div class="portrait-frame">
+            <img src="assets/regen/portrait_hero.jpg" alt="白宥默" loading="lazy" />
+          </div>
+          <div class="portrait-caption">
+            <span class="p-code">未淋雨</span>
+            <h2 class="p-name">白宥默</h2>
+          </div>
+        </a>
+
+        <a href="character-jiang.html" class="portrait-card p-center is-dark rise d1">
+          <div class="portrait-frame">
+            <img src="assets/regen/portrait_heroine.jpg" alt="姜彩杉" loading="lazy" />
+          </div>
+          <div class="portrait-caption">
+            <span class="p-code is-red">已淋雨</span>
+            <h2 class="p-name">姜彩杉</h2>
+          </div>
+        </a>
+
+        <a href="character-entity.html" class="portrait-card p-right rise d2">
+          <div class="portrait-frame">
+            <img src="assets/regen/portrait_mutant.jpg" alt="异变体" loading="lazy" />
+          </div>
+          <div class="portrait-caption">
+            <span class="p-code is-red">高危未知</span>
+            <h2 class="p-name">异变体</h2>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- 幕 04：破门失控（滚轮缝隙展开） -->
+    <section class="scene scene-wipe" id="scene-4">
+      <div class="wipe-layer" data-wipe-expand>
+        <img src="assets/regen/scene_mutant.jpg" alt="异变体破门" loading="lazy" />
+        <div class="scene-scrim"></div>
+      </div>
+      <div class="scene-label rise">
+        <span class="glyph-sub">门 外</span>
+      </div>
+    </section>
+
+    <!-- 幕 05：卷帘门裂隙 -->
+    <section class="scene scene-shutter" id="scene-5">
+      <div class="scene-bg" data-parallax>
+        <img src="assets/regen/scene_shutter.jpg" alt="卷帘门撕裂漆黑裂隙" loading="lazy" />
+      </div>
+      <div class="scene-scrim scrim-deep"></div>
+      <div class="scene-end rise">
+        <span class="glyph-sub is-ember">未 完</span>
+        <div class="end-actions">
+          <button type="button" class="ghost-btn" data-open-drawer="drawer-media">壁纸</button>
+          <button type="button" class="ghost-btn" data-open-drawer="drawer-fan">留言</button>
+          <button type="button" class="ghost-btn" data-play="0">分镜</button>
+          <button type="button" class="ghost-btn" id="close-doors-btn">合上门</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       初始层：真实湿冷双开玻璃门（无顶栏、无任何多余导航文字垃圾！）
+       支持：点击推开 / 按住拖拽推开 / 滚轮直接推开穿入深景世界
+       ======================================================================== -->
+  <div class="door-stage" id="door-stage" aria-label="推开玻璃门进入雨烬">
+    <!-- 门后偷窥视角底图（左侧黑暗怪物 + 前方走动的阴暗女子 + 湿冷玻璃质感） -->
+    <div class="door-backdrop" id="door-backdrop">
+      <img src="assets/regen/corridor_window.jpg" alt="" />
+      <div class="backdrop-vignette"></div>
+    </div>
+
+    <!-- 左扇玻璃门 -->
+    <div class="glass-leaf leaf-left" id="leaf-left">
+      <div class="glass-reflection"></div>
+      <div class="glass-condensation"></div>
+      <div class="door-handle handle-left" aria-hidden="true"></div>
+      <div class="door-seam-shadow"></div>
+    </div>
+
+    <!-- 右扇玻璃门 -->
+    <div class="glass-leaf leaf-right" id="leaf-right">
+      <div class="glass-reflection"></div>
+      <div class="glass-condensation"></div>
+      <div class="door-handle handle-right" aria-hidden="true"></div>
+      <div class="door-seam-shadow"></div>
+    </div>
+
+    <!-- 玻璃门中央唯一核心元素：铸铁浮雕暗烬 SVG「雨 烬」 -->
+    <div class="door-title-wrap" id="door-title-wrap">
+      <svg class="yujin-svg" viewBox="0 0 760 250" role="img" aria-label="雨烬">
+        <defs>
+          <linearGradient id="yj-metal" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#fafbfd" />
+            <stop offset="28%" stop-color="#c3ceda" />
+            <stop offset="56%" stop-color="#586371" />
+            <stop offset="82%" stop-color="#1d242c" />
+            <stop offset="100%" stop-color="#3a1c20" />
+          </linearGradient>
+          <linearGradient id="yj-ember" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ff6b4a" stop-opacity="0.95" />
+            <stop offset="52%" stop-color="#cf2f38" stop-opacity="0.72" />
+            <stop offset="100%" stop-color="#400d11" stop-opacity="0.18" />
+          </linearGradient>
+          <linearGradient id="yj-sheen" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
+            <stop offset="50%" stop-color="#f2f7fc" stop-opacity="0.78" />
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+          </linearGradient>
+          <filter id="yj-forge" x="-12%" y="-18%" width="124%" height="148%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.036 0.09" numOctaves="4" seed="17" result="noise" />
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="3.8" xChannelSelector="R" yChannelSelector="G" result="rough" />
+            <feGaussianBlur in="rough" stdDeviation="1.4" result="blur" />
+            <feSpecularLighting in="blur" surfaceScale="6" specularConstant="1.2" specularExponent="22" lighting-color="#e3eef8" result="spec">
+              <feDistantLight azimuth="235" elevation="52" />
+            </feSpecularLighting>
+            <feComposite in="spec" in2="rough" operator="in" result="specClip" />
+            <feBlend in="rough" in2="specClip" mode="screen" result="lit" />
+            <feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="#000000" flood-opacity="0.94" />
+          </filter>
+          <filter id="yj-glow" x="-18%" y="-24%" width="136%" height="156%">
+            <feGaussianBlur stdDeviation="6.5" result="gb" />
+            <feMerge><feMergeNode in="gb" /><feMergeNode in="SourceGraphic" /></feMerge>
+          </filter>
+          <clipPath id="yj-clip"><text x="380" y="180" text-anchor="middle" class="yj-glyph">雨 烬</text></clipPath>
+        </defs>
+
+        <text x="380" y="180" text-anchor="middle" class="yj-glyph yj-ember-layer" fill="none" stroke="url(#yj-ember)" stroke-width="6" filter="url(#yj-glow)">雨 烬</text>
+        <text x="380" y="180" text-anchor="middle" class="yj-glyph" fill="url(#yj-metal)" stroke="#090c11" stroke-width="1.6" filter="url(#yj-forge)">雨 烬</text>
+        <text x="380" y="180" text-anchor="middle" class="yj-glyph" fill="none" stroke="rgba(235,244,252,0.38)" stroke-width="0.9">雨 烬</text>
+        <g clip-path="url(#yj-clip)">
+          <rect class="yj-sheen-bar" x="-260" y="0" width="190" height="250" fill="url(#yj-sheen)" transform="skewX(-22)" />
+        </g>
+      </svg>
+
+      <!-- 字缘缓慢坠落的湿冷雨痕 -->
+      <span class="yj-drip d1" aria-hidden="true"></span>
+      <span class="yj-drip d2" aria-hidden="true"></span>
+      <span class="yj-drip d3" aria-hidden="true"></span>
+      <span class="yj-drip d4" aria-hidden="true"></span>
+
+      <!-- 极细一根无噪点推门触点线（零多余说明小作文） -->
+      <button type="button" class="push-cue" id="push-btn" aria-label="推开玻璃门">
+        <span class="push-line"></span>
+        <span>推开</span>
+        <span class="push-line"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 角落纯图标极简开关（绝不放导航条和杂字！） -->
+  <div class="corner-icons" aria-label="环境开关">
+    <button type="button" class="icon-dot" id="audio-toggle" aria-pressed="false" title="雨声开关" aria-label="雨声开关">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 6h2.4l3.2-2.6v9.2L5.4 10H3V6Z"/><path d="M11.6 5.5a3.5 3.5 0 0 1 0 5"/></svg>
+    </button>
+    <button type="button" class="icon-dot" id="rain-toggle" aria-pressed="true" title="雨势切换" aria-label="雨势切换">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5 3L3.6 7M9.2 3L7.6 7.5M13 3L11.6 7M4.5 10L3.3 13.5M8.8 10L7.5 13.8M12.5 10L11.3 13.5"/></svg>
+    </button>
+  </div>
+
+  <!-- 侧滑抽屉：壁纸与海报 -->
+  <div class="drawer-mask" id="drawer-media" role="dialog" aria-modal="true" aria-label="壁纸与海报">
+    <div class="drawer">
+      <div class="drawer-head">
+        <h3 class="drawer-title">壁纸与海报</h3>
+        <button type="button" class="drawer-close" data-close-drawer aria-label="关闭">×</button>
+      </div>
+      <div class="drawer-body">
+        <div class="d-tabs">
+          <button type="button" class="d-tab is-active" data-d-tab="panel-wp-desk">横屏</button>
+          <button type="button" class="d-tab" data-d-tab="panel-wp-mob">竖屏</button>
+          <button type="button" class="d-tab" data-d-tab="panel-poster">海报</button>
+        </div>
+        <div class="d-panel" id="panel-wp-desk"><div class="d-wp-grid" id="d-wp-desktop"></div></div>
+        <div class="d-panel" id="panel-wp-mob" hidden><div class="d-wp-grid" id="d-wp-mobile"></div></div>
+        <div class="d-panel" id="panel-poster" hidden>
+          <select id="poster-bg-sel" class="field" aria-label="底图">
+            <option value="assets/regen/corridor_window.jpg">窗后走廊 · 窥视</option>
+            <option value="assets/regen/portrait_mutant.jpg">异变体 · 暗巷</option>
+            <option value="assets/regen/portrait_heroine.jpg">姜彩杉 · 金属</option>
+            <option value="assets/regen/portrait_hero.jpg">白宥默 · 雨衣</option>
+            <option value="assets/regen/scene_shutter.jpg">卷帘门 · 裂隙</option>
+          </select>
+          <input id="poster-nick" class="field" maxlength="16" placeholder="署名（选填）" />
+          <div class="d-canvas-wrap"><canvas id="poster-canvas" width="900" height="1200"></canvas></div>
+          <button type="button" class="ghost-btn is-solid" id="poster-dl" style="width:100%;">下载高清海报</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 侧滑抽屉：投票与留言 -->
+  <div class="drawer-mask" id="drawer-fan" role="dialog" aria-modal="true" aria-label="互动">
+    <div class="drawer">
+      <div class="drawer-head">
+        <h3 class="drawer-title">互动</h3>
+        <button type="button" class="drawer-close" data-close-drawer aria-label="关闭">×</button>
+      </div>
+      <div class="drawer-body">
+        <div class="d-block"><div id="d-poll-box"></div></div>
+        <form id="d-comment-form">
+          <input id="d-nick" class="field" maxlength="20" placeholder="昵称（选填）" />
+          <textarea id="d-text" class="field" maxlength="240" placeholder="留言……" required></textarea>
+          <button type="submit" class="ghost-btn is-solid">发布</button>
+        </form>
+        <ul class="c-list" id="d-comment-list"></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 纯重绘概念分镜放映弹窗 -->
+  <div class="modal" id="player-modal" role="dialog" aria-modal="true" aria-label="概念分镜">
+    <div class="player-box">
+      <div class="player-top">
+        <span class="serif" style="letter-spacing:0.2em;">雨烬</span>
+        <button type="button" class="drawer-close" id="player-close" aria-label="关闭">×</button>
+      </div>
+      <div class="video-stage" id="video-stage"></div>
+      <div class="player-ctrl" id="player-ctrl">
+        <div class="seek-wrap"><div class="seek-track"><div class="seek-fill" id="seek-fill"></div></div><input type="range" id="seek-input" class="seek-input" min="0" max="5" step="1" value="0" /></div>
+        <div class="ctrl-row">
+          <div><button type="button" class="ctrl-btn" id="ctrl-play">暂停</button><span class="mono" id="ctrl-time" style="margin-left:8px;">01 / 06</span></div>
+          <button type="button" class="ctrl-btn" id="ctrl-fs">全屏</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/rain.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/poster.js"></script>
+  <script src="js/glass.js"></script>
+</body>
+</html>

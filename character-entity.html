@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>异变体 — 雨烬 · 威胁档案</title>
+  <link rel="stylesheet" href="css/cinema.css" />
+</head>
+<body>
+  <div class="rain-flash" id="rain-flash" aria-hidden="true"></div>
+  <canvas class="site-rain" id="site-rain" aria-hidden="true"></canvas>
+
+  <header class="topbar is-scrolled">
+    <a href="index.html#act-3" class="brand" aria-label="返回雨烬主站">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>雨烬</span>
+    </a>
+    <nav class="top-nav" aria-label="角色切换">
+      <a href="character-jiang.html">姜彩杉</a>
+      <a href="character-bai.html">白宥默</a>
+      <a href="character-entity.html" class="is-active">异变体</a>
+    </nav>
+    <div class="top-actions">
+      <button type="button" class="pill-ctrl is-on" id="rain-toggle"><span id="rain-label">夜雨</span></button>
+      <a href="index.html#act-3" class="btn btn-line btn-sm">返回</a>
+    </div>
+  </header>
+
+  <main class="char-page">
+    <div class="char-visual-col">
+      <img src="assets/regen/portrait_mutant.jpg" alt="雨夜异变体 档案海报" />
+      <div class="archive-scan" aria-hidden="true"></div>
+    </div>
+
+    <div class="char-info-col">
+      <div class="char-badge-row">
+        <span class="dossier-frame">档案 X-01</span>
+        <span class="char-pill is-red">高危未知</span>
+        <span class="char-pill">雨夜蚀变</span>
+      </div>
+
+      <h1 class="char-big-name title-forge">异变体</h1>
+      <p class="char-subrole">不明生物 · 绝密记录</p>
+
+      <div class="dossier-slots">
+        <div class="dossier-row">
+          <span class="dossier-k">变异特征</span>
+          <span class="dossier-v">待补充</span>
+        </div>
+        <div class="dossier-row">
+          <span class="dossier-k">弱点线索</span>
+          <span class="dossier-v">待补充</span>
+        </div>
+        <div class="dossier-row">
+          <span class="dossier-k">目击节点</span>
+          <span class="dossier-v is-filled mono">00:35 · 02:16 · 03:20</span>
+        </div>
+        <div class="dossier-row">
+          <span class="dossier-k">后续记录</span>
+          <span class="dossier-v">待补充</span>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:40px;">
+        <button type="button" class="btn btn-white" data-play="4">概念分镜预览</button>
+        <a href="assets/regen/portrait_mutant.jpg" download="雨烬-异变体-档案图.jpg" class="btn btn-line">下载档案图</a>
+      </div>
+
+      <div class="char-nav-switch">
+        <a href="character-bai.html">← 上一位：白宥默</a>
+        <a href="index.html#act-5">前往终章裂隙 →</a>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal" id="player-modal" role="dialog" aria-modal="true" aria-label="雨烬片段播放">
+    <div class="player-box">
+      <div class="player-top">
+        <span class="serif" style="letter-spacing:0.18em;">雨烬 · 异变体</span>
+        <button type="button" class="drawer-close" id="player-close" aria-label="关闭播放器">×</button>
+      </div>
+      <div class="video-stage" id="video-stage"></div>
+      <div class="player-ctrl" id="player-ctrl">
+        <div class="seek-wrap"><div class="seek-track"><div class="seek-fill" id="seek-fill"></div></div><input type="range" id="seek-input" class="seek-input" min="0" max="5" step="1" value="0" /></div>
+        <div class="ctrl-row">
+          <div><button type="button" class="ctrl-btn" id="ctrl-play">播放</button><button type="button" class="ctrl-btn" id="ctrl-mute" hidden>静音</button><span class="mono" id="ctrl-time" style="margin-left:8px;">幕 05 / 06</span></div>
+          <button type="button" class="ctrl-btn" id="ctrl-fs">全屏</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="js/config.js"></script>
+  <script src="js/rain.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/cinema.js"></script>
+</body>
+</html>

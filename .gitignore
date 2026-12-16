@@ -1,0 +1,14 @@
+# 弃用原视频素材与初版未引用文件（保留本地，不上传仓库）
+assets/media/
+assets/stills/
+assets/wallpapers/
+css/style.css
+js/app.js
+
+# 系统与临时文件
+.DS_Store
+Thumbs.db
+node_modules/
+*.log
+*.env
+.env
