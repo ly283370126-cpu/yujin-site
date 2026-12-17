@@ -1,0 +1,1199 @@
+/* ============================================================================
+ * 《雨烬》五重环扣三维空间样式系统 (css/spatial.css)
+ * ----------------------------------------------------------------------------
+ * 美学准则：奉俊昊《寄生虫》顶层暗室摄影光影 × Apple / Linear 级建筑克制秩序
+ * 五色系统：
+ *   玄武暗室 #07090D | 钢化冷玻 rgba(12,17,24,0.76) | 首尔雨雾 #283747
+ *   汉江微珀 #D6A266 (<3% 焦点点缀) | 凝霜冷白 #ECF1F6 (0.92 / 0.56 / 0.12)
+ * 铁律：零单圈硬边圆环、零青紫赛博霓虹、零臃肿胶囊堆砌、数字全量 tabular-nums
+ * ============================================================================ */
+
+:root {
+  --void: #07090d;
+  --glass-panel: rgba(11, 16, 23, 0.78);
+  --seoul-mist: #283747;
+  --amber: #d6a266;
+  --amber-soft: rgba(214, 162, 102, 0.16);
+  --amber-line: rgba(214, 162, 102, 0.52);
+  --ember-muted: #b83a3f;
+
+  --ink-1: rgba(236, 241, 246, 0.93);
+  --ink-2: rgba(206, 217, 229, 0.60);
+  --ink-3: rgba(168, 183, 199, 0.34);
+
+  --hairline: rgba(236, 241, 246, 0.11);
+  --hairline-strong: rgba(236, 241, 246, 0.24);
+
+  --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+  --sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei UI", system-ui, -apple-system, sans-serif;
+  --num: "Inter", "JetBrains Mono", "Cascadia Mono", "Noto Sans SC", sans-serif;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--void);
+  color: var(--ink-1);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  touch-action: none;
+}
+
+img {
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 1px solid var(--amber);
+  outline-offset: 4px;
+}
+
+.tabular {
+  font-family: var(--num);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 35mm 院线暗部微胶片颗粒 */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  pointer-events: none;
+  opacity: 0.028;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.86' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* 远空闷雷环境微光层 */
+.sky-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 42;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 74% 18%, rgba(214, 232, 248, 0.20) 0%, transparent 64%);
+  transition: opacity 90ms linear;
+}
+.sky-flash.is-lit {
+  animation: distantThunder 860ms ease-out 1;
+}
+@keyframes distantThunder {
+  0% { opacity: 0; }
+  12% { opacity: 0.34; }
+  28% { opacity: 0.06; }
+  44% { opacity: 0.22; }
+  100% { opacity: 0; }
+}
+
+/* ==========================================================================
+ * 1. 三维连续空间舞台视口 (3D Spatial Viewport & Ring Layers)
+ * ========================================================================== */
+.spatial-viewport {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  perspective: 1350px;
+  overflow: hidden;
+  background: var(--void);
+  cursor: grab;
+}
+.spatial-viewport:active {
+  cursor: grabbing;
+}
+
+.spatial-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+.spatial-ring.is-interactive {
+  pointer-events: auto;
+}
+
+/* 超出视口 4% 留出双轴摆头窥视视差余量，永不露黑边 */
+.ring-media-wrap {
+  position: absolute;
+  inset: -3.6%;
+  width: 107.2%;
+  height: 107.2%;
+  will-change: transform, filter;
+}
+
+.ring-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* 空间边缘自然建筑暗角（柔化过渡，非硬框） */
+.ring-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 58% 48%, transparent 38%, rgba(5, 7, 11, 0.62) 100%),
+    linear-gradient(180deg, rgba(5, 7, 11, 0.42) 0%, transparent 20%, transparent 72%, rgba(5, 7, 11, 0.78) 100%);
+}
+
+/* ==========================================================================
+ * Ring I：55F 玄关暗廊 — 立体 3D 胡桃木与混凝土双扇虚掩门框（双层视差窥视）
+ * ========================================================================== */
+.corridor-portal {
+  position: fixed;
+  inset: 0;
+  z-index: 36;
+  perspective: 1400px;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.portal-wall-shadow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 50%, transparent 10%, rgba(3, 5, 8, 0.92) 72%);
+  will-change: opacity;
+}
+
+.corridor-door {
+  position: absolute;
+  top: -4%;
+  bottom: -4%;
+  width: 41.5%;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.018) 0%, transparent 35%, rgba(0, 0, 0, 0.45) 100%),
+    repeating-linear-gradient(90deg, #0b0d11 0px, #0d1015 3px, #090b0f 7px);
+  box-shadow: 0 0 90px rgba(0, 0, 0, 0.95);
+  will-change: transform;
+}
+
+.corridor-door.door-left {
+  left: -3%;
+  transform-origin: left center;
+  border-right: 1px solid rgba(214, 226, 238, 0.14);
+}
+
+.corridor-door.door-right {
+  right: -3%;
+  transform-origin: right center;
+  border-left: 1px solid rgba(214, 226, 238, 0.12);
+}
+
+/* 门缘冷钢锁舌微反光与深邃门框厚边 */
+.door-edge-steel {
+  position: absolute;
+  top: 46%;
+  width: 3px;
+  height: 86px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(214, 162, 102, 0.36), rgba(255, 255, 255, 0.04));
+}
+.door-left .door-edge-steel { right: 0; }
+.door-right .door-edge-steel { left: 0; }
+
+/* ==========================================================================
+ * Ring II：55F 高层静室（左暗柱微呼吸异变体 + 右 WebGL 折射存留水滴落地窗）
+ * ========================================================================== */
+.penthouse-macro-layer {
+  position: absolute;
+  inset: -3.6%;
+  width: 107.2%;
+  height: 107.2%;
+  opacity: 0;
+  will-change: opacity, transform;
+  pointer-events: none;
+}
+
+.penthouse-gl-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 22;
+  pointer-events: none;
+  will-change: opacity, transform;
+}
+
+/* 左侧暗影异变体静默呼吸光晕与生命起伏层（5.5s 自然深沉呼吸，绝无硬边框） */
+.entity-presence-glow {
+  position: absolute;
+  left: 14%;
+  top: 20%;
+  width: 17%;
+  height: 74%;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 62% 36%, rgba(186, 212, 236, 0.08) 0%, transparent 66%);
+  animation: entityBreath 5.6s ease-in-out infinite;
+  opacity: 0.55;
+  transition: opacity 480ms var(--ease-out);
+}
+@keyframes entityBreath {
+  0%, 100% { transform: scale(1) translateY(0px); opacity: 0.36; }
+  50% { transform: scale(1.018) translateY(-3px); opacity: 0.78; }
+}
+
+/* 空间内无框柔和感知热区（悬停仅浮现极细建筑引导线与文字，零圆圈零方框！） */
+.spatial-hotspot {
+  position: absolute;
+  z-index: 28;
+  cursor: pointer;
+  background: transparent;
+}
+
+.hotspot-entity {
+  left: 15%;
+  top: 21%;
+  width: 15.5%;
+  height: 72%;
+}
+
+.hotspot-jiang {
+  left: 19%;
+  top: 22%;
+  width: 26%;
+  height: 75%;
+}
+
+.hotspot-bai {
+  left: 63%;
+  top: 19%;
+  width: 24%;
+  height: 78%;
+}
+
+.hotspot-whisper {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+  font-size: 0.76rem;
+  letter-spacing: 0.16em;
+  color: var(--ink-1);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 320ms var(--ease-out), transform 320ms var(--ease-out);
+  pointer-events: none;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.92);
+}
+
+.hotspot-whisper::before {
+  content: "";
+  width: 22px;
+  height: 1px;
+  background: var(--amber);
+  transition: width 320ms var(--ease-out);
+}
+
+.spatial-hotspot:hover .hotspot-whisper,
+.spatial-hotspot:focus-visible .hotspot-whisper {
+  opacity: 1;
+  transform: translateY(0);
+}
+.spatial-hotspot:hover .hotspot-whisper::before {
+  width: 34px;
+}
+
+.hotspot-entity .hotspot-whisper {
+  left: 88%;
+  top: 32%;
+}
+.hotspot-jiang .hotspot-whisper {
+  left: 58%;
+  top: 26%;
+}
+.hotspot-bai .hotspot-whisper {
+  right: 78%;
+  top: 28%;
+  flex-direction: row-reverse;
+}
+
+/* ==========================================================================
+ * Ring III：摩天楼峡谷高空垂直俯冲体积雨云雾层
+ * ========================================================================== */
+.plunge-cloud {
+  position: absolute;
+  inset: -18%;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 32% 38%, rgba(188, 208, 226, 0.13) 0%, transparent 44%),
+    radial-gradient(circle at 72% 58%, rgba(168, 192, 214, 0.11) 0%, transparent 48%);
+  will-change: transform, opacity;
+}
+
+/* ==========================================================================
+ * Ring IV：1F 首尔便利店内外双生对峙 — 悬浮硬币微光与光学移焦散景层
+ * ========================================================================== */
+.coins-glint {
+  position: absolute;
+  left: 38.6%;
+  top: 41.5%;
+  width: 6.2%;
+  height: 12%;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(214, 234, 252, 0.22) 0%, transparent 68%);
+  animation: coinFloatPulse 3.4s ease-in-out infinite;
+}
+@keyframes coinFloatPulse {
+  0%, 100% { opacity: 0.35; transform: translateY(1px); }
+  50% { opacity: 0.88; transform: translateY(-3px); }
+}
+
+/* 交互式左右移焦柔化遮罩（鼠标在店外时店内微柔，鼠标在店内时店外雨街微柔） */
+.rack-focus-veil {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+  backdrop-filter: blur(2.6px);
+  -webkit-backdrop-filter: blur(2.6px);
+  opacity: 0;
+  transition: opacity 460ms var(--ease-out);
+}
+.veil-outdoor {
+  left: 0;
+  width: 53%;
+  mask-image: linear-gradient(90deg, rgba(0,0,0,0.85) 75%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,0.85) 75%, transparent 100%);
+}
+.veil-indoor {
+  right: 0;
+  width: 47%;
+  mask-image: linear-gradient(270deg, rgba(0,0,0,0.85) 75%, transparent 100%);
+  -webkit-mask-image: linear-gradient(270deg, rgba(0,0,0,0.85) 75%, transparent 100%);
+}
+.ring-store.focus-indoor .veil-outdoor {
+  opacity: 1;
+}
+.ring-store.focus-outdoor .veil-indoor {
+  opacity: 0.72;
+}
+
+/* 全站跨五环环境雨幕画布 */
+.atmosphere-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 30;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+ * 2. 建筑级极简空间 HUD（顶栏无底框悬浮 + 右侧 1px 海拔高度计 + 左下叙事落款）
+ * ========================================================================== */
+.hud-top {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px clamp(24px, 4vw, 56px) 36px;
+  background: linear-gradient(180deg, rgba(4, 6, 10, 0.72) 0%, rgba(4, 6, 10, 0.28) 58%, transparent 100%);
+  pointer-events: none;
+}
+
+.hud-brand-group {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  pointer-events: auto;
+}
+
+.hud-brand {
+  font-family: var(--serif);
+  font-size: 1.22rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  color: var(--ink-1);
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.85);
+}
+
+.hud-floor-tag {
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  color: var(--ink-2);
+  padding-left: 15px;
+  border-left: 1px solid var(--hairline-strong);
+}
+
+.hud-nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 2.4vw, 34px);
+  pointer-events: auto;
+}
+
+.hud-link {
+  position: relative;
+  padding: 6px 0;
+  font-size: 0.82rem;
+  letter-spacing: 0.14em;
+  color: var(--ink-2);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.88);
+  transition: color 240ms ease;
+}
+
+.hud-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--amber);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 280ms var(--ease-out);
+}
+
+.hud-link:hover,
+.hud-link.is-active {
+  color: var(--ink-1);
+}
+
+.hud-link:hover::after,
+.hud-link.is-active::after {
+  transform: scaleX(1);
+}
+
+.hud-divider {
+  width: 1px;
+  height: 12px;
+  background: var(--hairline-strong);
+}
+
+/* 右侧 1px 建筑垂直海拔测高标尺 (Spatial Elevation Rail) */
+.elevation-rail {
+  position: fixed;
+  right: clamp(18px, 2.6vw, 40px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 58;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 18px;
+}
+
+.elevation-readout {
+  font-size: 0.74rem;
+  letter-spacing: 0.12em;
+  color: var(--amber);
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--hairline);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+}
+
+.rail-track {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-right: 14px;
+  border-right: 1px solid var(--hairline);
+}
+
+.rail-progress-line {
+  position: absolute;
+  right: -1px;
+  top: 0;
+  width: 1px;
+  height: 20%;
+  background: var(--amber);
+  transition: height 120ms linear;
+}
+
+.rail-node {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  color: var(--ink-3);
+  transition: color 240ms ease, transform 240ms var(--ease-out);
+}
+
+.rail-node:hover {
+  color: var(--ink-2);
+}
+
+.rail-node.is-current {
+  color: var(--ink-1);
+  transform: translateX(-3px);
+}
+
+.rail-tick {
+  width: 8px;
+  height: 1px;
+  background: currentColor;
+  transition: width 260ms var(--ease-out), background-color 240ms ease;
+}
+
+.rail-node.is-current .rail-tick {
+  width: 16px;
+  background: var(--amber);
+}
+
+/* 左下角全左对齐克制建筑叙事落款（绝不遮挡怪物与右侧窗景） */
+.hud-narrative {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  z-index: 56;
+  max-width: 560px;
+  padding: 40px 56px clamp(28px, 5.2vh, 56px) clamp(24px, 4.4vw, 68px);
+  background: radial-gradient(ellipse at 18% 88%, rgba(4, 6, 10, 0.78) 0%, rgba(4, 6, 10, 0.34) 56%, transparent 82%);
+  pointer-events: none;
+}
+
+.narrative-title {
+  margin: 0 0 10px;
+  font-family: var(--serif);
+  font-size: clamp(2.2rem, 4.2vw, 3.5rem);
+  font-weight: 600;
+  letter-spacing: 0.20em;
+  line-height: 1.08;
+  color: var(--ink-1);
+  text-shadow: 0 12px 38px rgba(0, 0, 0, 0.92);
+  transition: opacity 280ms var(--ease-out), transform 340ms var(--ease-out);
+}
+
+.narrative-line {
+  margin: 0 0 18px;
+  font-size: 0.88rem;
+  line-height: 1.75;
+  letter-spacing: 0.08em;
+  color: var(--ink-2);
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.95);
+  transition: opacity 280ms var(--ease-out);
+}
+
+.narrative-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 22px;
+  pointer-events: auto;
+  margin-bottom: 14px;
+}
+
+.architect-btn {
+  position: relative;
+  padding: 8px 0;
+  font-size: 0.80rem;
+  letter-spacing: 0.16em;
+  color: var(--ink-1);
+  border-bottom: 1px solid var(--hairline-strong);
+  transition: border-color 240ms ease, color 240ms ease;
+}
+
+.architect-btn:hover {
+  color: #ffffff;
+  border-bottom-color: var(--amber);
+}
+
+.narrative-hint {
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  color: var(--ink-3);
+}
+
+.hud-narrative.is-switching .narrative-title,
+.hud-narrative.is-switching .narrative-line {
+  opacity: 0.15;
+  transform: translateY(4px);
+}
+
+/* ==========================================================================
+ * 3. 暗熏建筑调光玻璃面板 (Electrochromic Glass Overlay — 人物档案 / 壁纸海报 / 互动)
+ * ========================================================================== */
+.glass-sheet-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  background: rgba(4, 6, 10, 0.56);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 340ms var(--ease-out);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.glass-sheet-mask.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.glass-sheet {
+  width: min(100vw, 540px);
+  height: 100%;
+  background: var(--glass-panel);
+  backdrop-filter: blur(26px) saturate(118%);
+  -webkit-backdrop-filter: blur(26px) saturate(118%);
+  border-left: 1px solid var(--hairline);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(28px);
+  transition: transform 400ms var(--ease-out);
+}
+
+.glass-sheet-mask.is-open .glass-sheet {
+  transform: translateX(0);
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 30px 20px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.sheet-title {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.16rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+}
+
+.sheet-close {
+  padding: 6px 10px;
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  color: var(--ink-2);
+  transition: color 200ms ease;
+}
+.sheet-close:hover {
+  color: var(--ink-1);
+}
+
+.sheet-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 30px 42px;
+  user-select: text;
+  touch-action: pan-y;
+}
+
+/* 抽屉内极简细底线页签（零胶囊块） */
+.sheet-tabs {
+  display: flex;
+  gap: 24px;
+  border-bottom: 1px solid var(--hairline);
+  margin-bottom: 24px;
+}
+
+.sheet-tab {
+  position: relative;
+  padding: 0 0 12px;
+  font-size: 0.82rem;
+  letter-spacing: 0.14em;
+  color: var(--ink-3);
+  transition: color 220ms ease;
+}
+
+.sheet-tab.is-active {
+  color: var(--ink-1);
+}
+
+.sheet-tab.is-active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: var(--amber);
+}
+
+.sheet-panel[hidden] {
+  display: none !important;
+}
+
+/* 空间内即时人物档案卡 */
+.char-dossier-hero {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid var(--hairline);
+  margin-bottom: 22px;
+  background: #05070a;
+}
+
+.char-dossier-hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+}
+
+.char-meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  color: var(--amber);
+  margin-bottom: 8px;
+}
+
+.char-dossier-name {
+  margin: 0 0 6px;
+  font-family: var(--serif);
+  font-size: 1.9rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+}
+
+.char-dossier-role {
+  margin: 0 0 18px;
+  font-size: 0.82rem;
+  letter-spacing: 0.12em;
+  color: var(--ink-2);
+}
+
+.char-dossier-desc {
+  margin: 0 0 22px;
+  font-size: 0.88rem;
+  line-height: 1.8;
+  color: var(--ink-1);
+}
+
+.char-spec-list {
+  border-top: 1px solid var(--hairline);
+  margin-bottom: 24px;
+}
+
+.char-spec-row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--hairline);
+  font-size: 0.82rem;
+  line-height: 1.65;
+}
+
+.char-spec-k {
+  color: var(--ink-3);
+  letter-spacing: 0.12em;
+}
+
+.char-spec-v {
+  color: var(--ink-2);
+}
+
+.sheet-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.line-action {
+  height: 38px;
+  padding: 0 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--hairline-strong);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  color: var(--ink-1);
+  background: rgba(8, 12, 18, 0.45);
+  transition: border-color 220ms ease, background-color 220ms ease;
+}
+
+.line-action:hover {
+  border-color: var(--amber-line);
+  background: rgba(24, 22, 18, 0.55);
+}
+
+.line-action.is-primary {
+  background: var(--ink-1);
+  color: #06080c;
+  border-color: var(--ink-1);
+  font-weight: 500;
+}
+.line-action.is-primary:hover {
+  background: #ffffff;
+  border-color: #ffffff;
+}
+
+/* 壁纸画廊与海报生成 */
+.wp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.wp-card {
+  border: 1px solid var(--hairline);
+  background: rgba(6, 9, 13, 0.72);
+  overflow: hidden;
+}
+
+.wp-card img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  transition: transform 640ms var(--ease-out);
+}
+.wp-card:hover img {
+  transform: scale(1.04);
+}
+.wp-card.is-portrait img {
+  aspect-ratio: 3 / 4;
+}
+
+.wp-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  font-size: 0.74rem;
+  color: var(--ink-2);
+}
+
+.wp-foot a {
+  color: var(--amber);
+}
+
+.clean-field {
+  width: 100%;
+  background: rgba(6, 9, 14, 0.78);
+  border: 1px solid var(--hairline);
+  padding: 10px 12px;
+  color: var(--ink-1);
+  font: inherit;
+  font-size: 0.84rem;
+  margin-bottom: 12px;
+  transition: border-color 200ms ease;
+}
+.clean-field:focus {
+  outline: none;
+  border-color: var(--amber-line);
+}
+textarea.clean-field {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.poster-frame {
+  border: 1px solid var(--hairline-strong);
+  margin-bottom: 14px;
+  background: #05070a;
+}
+.poster-frame canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* 投票与留言 */
+.poll-group {
+  margin-bottom: 26px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.poll-q {
+  margin: 0 0 12px;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--ink-1);
+}
+
+.poll-btn {
+  position: relative;
+  width: 100%;
+  text-align: left;
+  padding: 11px 14px;
+  border: 1px solid var(--hairline);
+  margin-bottom: 8px;
+  background: rgba(6, 9, 14, 0.62);
+  overflow: hidden;
+  transition: border-color 220ms ease;
+}
+.poll-btn:hover,
+.poll-btn.is-picked {
+  border-color: var(--amber-line);
+}
+
+.poll-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0%;
+  background: var(--amber-soft);
+  transition: width 380ms var(--ease-out);
+}
+
+.poll-row {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.82rem;
+}
+
+.comment-list {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.comment-card {
+  padding: 12px 14px;
+  border: 1px solid var(--hairline);
+  background: rgba(6, 9, 14, 0.56);
+}
+
+.comment-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  color: var(--ink-3);
+  margin-bottom: 6px;
+}
+
+.comment-body {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.68;
+  color: var(--ink-2);
+}
+
+/* ==========================================================================
+ * 4. 院线概念分镜放映室模态层
+ * ========================================================================== */
+.cinema-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 130;
+  background: rgba(3, 5, 8, 0.92);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 320ms var(--ease-out);
+}
+.cinema-modal.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.cinema-frame {
+  width: min(100%, 1120px);
+  border: 1px solid var(--hairline-strong);
+  background: #06080c;
+}
+
+.cinema-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 20px;
+  border-bottom: 1px solid var(--hairline);
+  font-size: 0.80rem;
+  letter-spacing: 0.16em;
+}
+
+.cinema-stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  overflow: hidden;
+}
+
+.cinema-stage iframe,
+.cinema-stage video {
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+.sb-slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.015);
+  transition: opacity 920ms var(--ease-out), transform 5400ms linear;
+}
+.sb-slide.is-active {
+  opacity: 1;
+  transform: scale(1.075);
+}
+
+.sb-overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 28px 30px;
+  background: linear-gradient(180deg, transparent, rgba(4, 6, 10, 0.88));
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.sb-caption-title {
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  letter-spacing: 0.18em;
+}
+
+.sb-caption-sub {
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  color: var(--amber);
+}
+
+.cinema-controls {
+  padding: 12px 20px;
+  border-top: 1px solid var(--hairline);
+}
+
+.timeline-wrap {
+  position: relative;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.timeline-bg {
+  width: 100%;
+  height: 1px;
+  background: var(--hairline-strong);
+}
+
+.timeline-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--amber);
+  transition: width 260ms var(--ease-out);
+}
+
+.timeline-range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+  margin: 0;
+}
+
+.ctrl-flex {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.76rem;
+  letter-spacing: 0.12em;
+  color: var(--ink-2);
+}
+
+/* 极简反馈轻提示 */
+.spatial-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  z-index: 160;
+  transform: translate(-50%, 10px);
+  opacity: 0;
+  pointer-events: none;
+  padding: 9px 18px;
+  border: 1px solid var(--hairline-strong);
+  background: rgba(8, 12, 18, 0.92);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  color: var(--ink-1);
+  transition: opacity 240ms var(--ease-out), transform 240ms var(--ease-out);
+}
+.spatial-toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* 响应式与移动端无障碍触控优化 */
+@media (max-width: 900px) {
+  .hud-top {
+    padding: 18px 20px;
+  }
+  .hud-floor-tag {
+    display: none;
+  }
+  .hud-nav {
+    gap: 14px;
+  }
+  .hud-link {
+    font-size: 0.76rem;
+  }
+  .elevation-rail {
+    right: 14px;
+  }
+  .rail-label {
+    display: none;
+  }
+  .hud-narrative {
+    left: 20px;
+    right: 44px;
+    bottom: 24px;
+  }
+  .wp-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entity-presence-glow,
+  .coins-glint {
+    animation: none;
+  }
+}
