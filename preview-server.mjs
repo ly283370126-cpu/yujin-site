@@ -47,6 +47,16 @@ const server = http.createServer((req, res) => {
     const total = stat.size;
     const range = req.headers.range;
 
+    if (req.method === "HEAD") {
+      res.writeHead(200, {
+        "Content-Length": total,
+        "Content-Type": contentType,
+        "Accept-Ranges": ext === ".mp4" ? "bytes" : "none"
+      });
+      res.end();
+      return;
+    }
+
     if (range && ext === ".mp4") {
       const m = /bytes=(\d*)-(\d*)/.exec(range);
       const start = m && m[1] ? parseInt(m[1], 10) : 0;

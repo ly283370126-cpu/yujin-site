@@ -13,3 +13,13 @@ node_modules/
 *.env
 .env
 *.blend1
+__pycache__/
+*.pyc
+
+# 超过 GitHub 100MB 限制的巨型本地缓存、虚拟环境与可重现外部下载资产（均完整保留在本地）
+cinema/.venv/
+cinema/yujin_cinema_master.blend
+cinema/assets_bkit/
+cinema/assets_ph/
+cinema/render_frames/
+cinema_v3_replica/loop_frames/

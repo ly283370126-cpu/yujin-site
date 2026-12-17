@@ -2,255 +2,267 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>雨烬 — 首尔雨夜五重三维空间官网</title>
-  <link rel="stylesheet" href="css/spatial.css" />
-  <style>
-    /* Blender 真 3D 视口容器与极简冷启动呼吸过渡遮罩 */
-    #three-world-stage {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      z-index: 10;
-    }
-    #three-world-stage canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
-    .world-boot-veil {
-      position: fixed;
-      inset: 0;
-      z-index: 98;
-      background: #05070b;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: var(--serif);
-      font-size: 0.86rem;
-      letter-spacing: 0.32em;
-      color: var(--ink-2);
-      transition: opacity 760ms var(--ease-out), visibility 760ms ease;
-    }
-    .world-boot-veil.is-ready {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-    /* 跟随指针的无框建筑极简感知细语 */
-    .spatial-hover-cue {
-      position: fixed;
-      left: 0;
-      top: 0;
-      z-index: 68;
-      pointer-events: none;
-      padding: 6px 12px;
-      border-left: 1px solid var(--amber);
-      background: rgba(7, 10, 15, 0.78);
-      backdrop-filter: blur(10px);
-      font-size: 0.75rem;
-      letter-spacing: 0.14em;
-      color: var(--ink-1);
-      opacity: 0;
-      transition: opacity 220ms ease;
-      will-change: transform, opacity;
-    }
-    .spatial-hover-cue.is-shown {
-      opacity: 1;
-    }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>雨烬 RAIN EMBER — 贫富撕裂 · 全三维沉浸官网</title>
+  <link rel="stylesheet" href="css/ember.css" />
 </head>
-<body>
-  <!-- 3D 场景首次载入轻呼吸幕 -->
-  <div class="world-boot-veil" id="world-boot-veil" aria-hidden="true">雨 烬 · 载 入 三 维 空 间</div>
+<body data-zone="overview">
+  <!-- 三维空间启动冷感遮罩 -->
+  <div class="boot-veil" id="boot-veil" aria-hidden="true">
+    <div class="boot-core">
+      <div class="boot-ring"></div>
+      <div class="boot-title">雨 烬</div>
+      <div class="boot-sub">RAIN EMBER · 正在强力渲染三维世界</div>
+    </div>
+  </div>
 
-  <!-- 远空云层闷雷微光与暗场无缝一镜到底回环过渡层 -->
-  <div class="sky-flash" id="sky-flash" aria-hidden="true"></div>
-  <div id="dark-tunnel-veil" aria-hidden="true" style="position:fixed;inset:0;z-index:34;background:#040508;opacity:0;pointer-events:none;transition:opacity 80ms linear;"></div>
-
-  <!-- 主视口：Blender 5.2 真 3D 连续五环世界 + 55F 落地窗 GLSL 物理折射存留水滴 + 径向雨幕 -->
-  <main class="spatial-viewport" id="spatial-viewport" aria-label="雨烬首尔雨夜三维空间">
-    <div id="three-world-stage"></div>
-    <canvas class="penthouse-gl-canvas" id="penthouse-gl-canvas" aria-hidden="true"></canvas>
-    <canvas class="atmosphere-canvas" id="atmosphere-canvas" aria-hidden="true"></canvas>
+  <!-- 全视口 Cycles OptiX 电影光追大片 + 自由 3D 双擎融合舞台 -->
+  <main class="world-stage" id="world-stage" aria-label="雨烬电影级三维世界视口">
+    <div id="cinema-ember-stage"></div>
+    <div id="three-ember-stage" style="display:none;"></div>
+    <!-- 空间投影热点层（直接点击贫民区/富人区/角色即可电影级穿梭或 3D 检视） -->
+    <div class="beacon-layer" id="beacon-layer"></div>
   </main>
 
-  <!-- 三维实体感知悬浮提示（零圆圈、零硬边方框） -->
-  <div class="spatial-hover-cue" id="spatial-hover-cue" aria-live="polite"></div>
-
-  <!-- 顶栏：悬浮无底框建筑文字秩序 -->
-  <header class="hud-top">
-    <div class="hud-brand-group">
-      <a href="#ring-2" class="hud-brand" data-fly-z="1000">雨烬</a>
-      <span class="hud-floor-tag tabular" id="hud-floor-tag">高层 · 临窗</span>
+  <!-- 顶部极简建筑感导航栏 -->
+  <header class="topbar">
+    <div class="brand-cluster">
+      <button type="button" class="brand-btn" data-fly="overview" aria-label="返回雨烬主视觉总览">
+        <span class="brand-cn">雨烬</span>
+        <span class="brand-en">RAIN EMBER</span>
+      </button>
+      <div class="zone-pill" id="zone-pill">
+        <span class="zone-dot"></span>
+        <span id="zone-pill-text">主视觉 · 四维拆解</span>
+      </div>
     </div>
 
-    <nav class="hud-nav" aria-label="空间功能">
-      <button type="button" class="hud-link" data-open-sheet="sheet-characters">人物</button>
-      <button type="button" class="hud-link" data-play-frame="0">分镜</button>
-      <button type="button" class="hud-link" data-open-sheet="sheet-media">壁纸</button>
-      <button type="button" class="hud-link" data-open-sheet="sheet-community">互动</button>
-      <span class="hud-divider" aria-hidden="true"></span>
-      <button type="button" class="hud-link" id="btn-window-seam" title="切换 55F 落地玻璃通风缝隔音与高频真雨声">推开窗缝</button>
-      <button type="button" class="hud-link" id="btn-audio-toggle">听雨</button>
-      <button type="button" class="hud-link" id="btn-rain-toggle">雨幕</button>
+    <nav class="top-actions" aria-label="核心功能">
+      <div class="engine-switch" role="group" aria-label="画面模式切换">
+        <button type="button" class="eng-btn is-active" data-engine="cinema">电影光追</button>
+        <button type="button" class="eng-btn" data-engine="webgl">自由 3D</button>
+      </div>
+      <button type="button" class="nav-btn is-cinema" id="btn-open-trailer">影院预告片</button>
+      <button type="button" class="nav-btn is-accent" id="btn-open-factions">阵营对立 · 全角色</button>
+      <button type="button" class="nav-btn" id="btn-open-gallery">光追剧照与原画</button>
+      <button type="button" class="nav-btn" id="btn-toggle-audio">声场 · 关</button>
     </nav>
   </header>
 
-  <!-- 右侧 1px 建筑海拔垂直测高标尺（支持一镜到底丝滑摇臂推拉，亦可点击直飞任一空间节点） -->
-  <aside class="elevation-rail" aria-label="三维空间海拔坐标">
-    <div class="elevation-readout tabular" id="elevation-readout">+28.0 m</div>
-    <div class="rail-track">
-      <div class="rail-progress-line" id="rail-progress"></div>
-      <button type="button" class="rail-node" data-fly-z="150">
-        <span class="rail-label">高层玄关</span>
-        <span class="rail-tick"></span>
-      </button>
-      <button type="button" class="rail-node is-current" data-fly-z="1000">
-        <span class="rail-label">奢华临窗</span>
-        <span class="rail-tick"></span>
-      </button>
-      <button type="button" class="rail-node" data-fly-z="2500">
-        <span class="rail-label">街景滑降</span>
-        <span class="rail-tick"></span>
-      </button>
-      <button type="button" class="rail-node" data-fly-z="3500">
-        <span class="rail-label">1F 街口</span>
-        <span class="rail-tick"></span>
-      </button>
-      <button type="button" class="rail-node" data-fly-z="4500">
-        <span class="rail-label">侧巷裂隙</span>
-        <span class="rail-tick"></span>
-      </button>
-    </div>
-  </aside>
-
-  <!-- 左下角全左对齐克制建筑叙事落款（绝不遮挡左侧黑风衣异变体与右侧首尔落地窗景） -->
-  <section class="hud-narrative" id="hud-narrative" aria-live="polite">
-    <h1 class="narrative-title" id="narrative-title">雨烬</h1>
-    <p class="narrative-line" id="narrative-line">威士忌与黑金大理石映着窗外热闹的首尔夜街，里里拉拉的小雨里，左墙古铜阳角后正探出窥视的暗影。</p>
-    <div class="narrative-actions">
-      <button type="button" class="architect-btn" data-play-frame="0">放映概念分镜</button>
-      <button type="button" class="architect-btn" data-open-char="entity">查阅在场个体</button>
-    </div>
-    <div class="narrative-hint" id="narrative-hint">左侧墙角潜伏个体正在窥视窗外 · 滚动滚轮滑出落地窗掠向韩国热闹街面</div>
+  <!-- 参考图致敬：主视觉金属裂纹冰晶锐利字标《雨烬 RAIN EMBER》（穿梭入内自动优雅淡出） -->
+  <section class="hero-emblem" id="hero-emblem" aria-label="雨烬主视觉字标">
+    <svg class="emblem-svg" viewBox="0 0 640 240" role="img" aria-label="雨烬 RAIN EMBER">
+      <defs>
+        <linearGradient id="metalGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#ffffff" />
+          <stop offset="32%" stop-color="#dce8f8" />
+          <stop offset="56%" stop-color="#9aaec8" />
+          <stop offset="78%" stop-color="#f2f6ff" />
+          <stop offset="100%" stop-color="#a8b4c8" />
+        </linearGradient>
+        <linearGradient id="crackGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#7cd4ff" />
+          <stop offset="55%" stop-color="#ff2e4c" />
+          <stop offset="100%" stop-color="#ffc978" />
+        </linearGradient>
+        <filter id="emberGlow" x="-25%" y="-25%" width="150%" height="150%">
+          <feGaussianBlur stdDeviation="4.5" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+      <!-- 背后冷蓝与猩红微裂光影 -->
+      <text x="320" y="152" text-anchor="middle"
+            font-family="'Songti SC','Noto Serif SC','STSong','SimSun',serif"
+            font-weight="900" font-size="146" letter-spacing="28"
+            fill="none" stroke="url(#crackGlow)" stroke-width="5.5" opacity="0.58" filter="url(#emberGlow)">雨烬</text>
+      <!-- 主锐利银白金属字面 -->
+      <text x="320" y="152" text-anchor="middle"
+            font-family="'Songti SC','Noto Serif SC','STSong','SimSun',serif"
+            font-weight="900" font-size="146" letter-spacing="28"
+            fill="url(#metalGrad)" stroke="#ffffff" stroke-width="1.4">雨烬</text>
+      <!-- 冰晶与血色细裂纹切线 -->
+      <path d="M188 78 L216 112 L202 138 L228 164 M392 66 L418 104 L452 118 L478 158 M245 106 L278 124"
+            fill="none" stroke="url(#crackGlow)" stroke-width="2.2" stroke-linecap="round" opacity="0.88" filter="url(#emberGlow)" />
+      <!-- 闪耀星芒节点 -->
+      <circle cx="418" cy="76" r="4" fill="#d8f2ff" filter="url(#emberGlow)" />
+      <circle cx="204" cy="144" r="3.2" fill="#ff4d64" filter="url(#emberGlow)" />
+      <circle cx="468" cy="154" r="3" fill="#ffd991" filter="url(#emberGlow)" />
+      <!-- 下方英文字标 RAIN EMBER -->
+      <text x="320" y="204" text-anchor="middle"
+            font-family="'Cinzel','Times New Roman',Georgia,serif"
+            font-weight="600" font-size="22" letter-spacing="14"
+            fill="#e6eef9" opacity="0.92">RAIN EMBER</text>
+    </svg>
   </section>
 
-  <!-- ========================================================================
-       暗熏建筑调光玻璃层 1：人物深度档案（异变体 / 姜彩杉 / 白宥默）
-       ======================================================================== -->
-  <div class="glass-sheet-mask" id="sheet-characters" role="dialog" aria-modal="true" aria-label="人物档案">
-    <div class="glass-sheet">
-      <div class="sheet-head">
-        <h3 class="sheet-title">个体档案</h3>
-        <button type="button" class="sheet-close" data-close-sheet>收起</button>
-      </div>
-      <div class="sheet-body">
-        <div class="sheet-tabs">
-          <button type="button" class="sheet-tab is-active" data-char-tab="entity">异变体</button>
-          <button type="button" class="sheet-tab" data-char-tab="jiang">姜彩杉</button>
-          <button type="button" class="sheet-tab" data-char-tab="bai">白宥默</button>
-        </div>
-        <div id="char-dossier-content"></div>
-      </div>
-    </div>
-  </div>
+  <!-- 左下角极简场景叙事说明（随穿梭区实时变化） -->
+  <aside class="scene-narrative" id="scene-narrative" aria-live="polite">
+    <h1 class="narr-title" id="narr-title">雨烬总览</h1>
+    <p class="narr-desc" id="narr-desc">母体巨兽正在撕裂右下贫民区，隔江高处富人区仍在载歌载舞。</p>
+    <p class="narr-hint" id="narr-hint">直接点击画面的「贫民区」或「富人区」即可 3D 穿梭进入 · 拖动画面可环视</p>
+  </aside>
 
-  <!-- ========================================================================
-       暗熏建筑调光玻璃层 2：五环原画壁纸与实时署名海报生成工坊
-       ======================================================================== -->
-  <div class="glass-sheet-mask" id="sheet-media" role="dialog" aria-modal="true" aria-label="壁纸与海报">
-    <div class="glass-sheet">
-      <div class="sheet-head">
-        <h3 class="sheet-title">视觉原画与海报</h3>
-        <button type="button" class="sheet-close" data-close-sheet>收起</button>
-      </div>
-      <div class="sheet-body">
-        <div class="sheet-tabs">
-          <button type="button" class="sheet-tab is-active" data-panel="panel-wp-desk">宽银幕原画</button>
-          <button type="button" class="sheet-tab" data-panel="panel-wp-mob">角色竖版</button>
-          <button type="button" class="sheet-tab" data-panel="panel-poster">署名海报生成</button>
-        </div>
-        <div class="sheet-panel" id="panel-wp-desk">
-          <div class="wp-grid" id="wp-grid-desktop"></div>
-        </div>
-        <div class="sheet-panel" id="panel-wp-mob" hidden>
-          <div class="wp-grid" id="wp-grid-mobile"></div>
-        </div>
-        <div class="sheet-panel" id="panel-poster" hidden>
-          <select id="poster-bg-select" class="clean-field" aria-label="选择空间画幅">
-            <option value="assets/regen/seoul_lively_drizzle.jpg">首尔热闹街市 · 微雨夜景全景</option>
-            <option value="assets/regen/store_confrontation.jpg">1F 便利店 · 隔窗双生对峙</option>
-            <option value="assets/regen/penthouse_wide.jpg">汉江高空雨夜剧照</option>
-            <option value="assets/regen/penthouse_macro.jpg">临窗微距 · 存留水珠与暗影</option>
-            <option value="assets/regen/portrait_mutant.jpg">异变体 · 雨巷暗影档案</option>
-          </select>
-          <input id="poster-nick-input" class="clean-field" maxlength="16" placeholder="输入观众署名（选填）" />
-          <div class="poster-frame">
-            <canvas id="poster-canvas" width="900" height="1200"></canvas>
+  <!-- 底部悬浮空间穿梭控制台（一键在总览 / 贫民区 / 富人区 / 母体 / 阵营之间无缝切换） -->
+  <footer class="shuttle-dock" aria-label="三维空间穿梭导航">
+    <button type="button" class="dock-btn is-active" data-fly="overview">
+      <span class="dock-dot dot-overview"></span>
+      <span>主视觉总览</span>
+    </button>
+    <button type="button" class="dock-btn" data-fly="slum">
+      <span class="dock-dot dot-slum"></span>
+      <span>穿梭 · 贫民区</span>
+    </button>
+    <button type="button" class="dock-btn" data-fly="rich">
+      <span class="dock-dot dot-rich"></span>
+      <span>穿梭 · 富人区</span>
+    </button>
+    <button type="button" class="dock-btn dock-sub-rich" id="btn-rich-window" data-fly="rich_window" hidden>
+      <span class="dock-dot dot-rich"></span>
+      <span>落地窗回望下城</span>
+    </button>
+    <button type="button" class="dock-btn" data-fly="monster">
+      <span class="dock-dot dot-monster"></span>
+      <span>近观母体与细胞</span>
+    </button>
+    <span class="dock-sep" aria-hidden="true"></span>
+    <button type="button" class="dock-btn dock-clash" id="btn-dock-factions">
+      <span>好坏阵营对立</span>
+    </button>
+  </footer>
+
+  <!-- =========================================================================
+       好坏阵营对立殿堂 + 单角色 3D 强力渲染检视舞台 (#faction-overlay)
+       ========================================================================= -->
+  <section class="overlay-modal" id="faction-overlay" role="dialog" aria-modal="true" aria-label="阵营对立与角色强力渲染殿堂" hidden>
+    <div class="overlay-backdrop" data-close-overlay></div>
+    <div class="faction-shell">
+      <header class="overlay-head">
+        <div class="overlay-head-left">
+          <h2 class="overlay-title">阵营对立 · 全角色强力渲染殿堂</h2>
+          <div class="mode-switch" role="tablist">
+            <button type="button" class="mode-tab is-active" data-faction-view="clash">好坏双阵营对峙</button>
+            <button type="button" class="mode-tab" data-faction-view="monsters">深渊怪物谱系</button>
+            <button type="button" class="mode-tab" data-faction-view="stage" id="tab-char-stage">3D 角色强力检视台</button>
           </div>
-          <button type="button" class="line-action is-primary" id="btn-download-poster" style="width:100%;">导出高清海报 (PNG)</button>
         </div>
-      </div>
-    </div>
-  </div>
+        <button type="button" class="close-btn" data-close-overlay>返回三维世界 ✕</button>
+      </header>
 
-  <!-- ========================================================================
-       暗熏建筑调光玻璃层 3：剧情判断投票与观众留言板
-       ======================================================================== -->
-  <div class="glass-sheet-mask" id="sheet-community" role="dialog" aria-modal="true" aria-label="剧情互动">
-    <div class="glass-sheet">
-      <div class="sheet-head">
-        <h3 class="sheet-title">观察记录与留言</h3>
-        <button type="button" class="sheet-close" data-close-sheet>收起</button>
-      </div>
-      <div class="sheet-body">
-        <div id="polls-container"></div>
-        <form id="comment-form">
-          <input id="comment-nick" class="clean-field" maxlength="20" placeholder="署名（选填）" />
-          <textarea id="comment-text" class="clean-field" maxlength="240" placeholder="写下你在五重空间中的观察……" required></textarea>
-          <button type="submit" class="line-action is-primary">保存留言</button>
-        </form>
-        <ul class="comment-list" id="comment-list"></ul>
-      </div>
-    </div>
-  </div>
-
-  <!-- ========================================================================
-       院线六幕概念分镜放映室
-       ======================================================================== -->
-  <div class="cinema-modal" id="cinema-modal" role="dialog" aria-modal="true" aria-label="概念分镜放映室">
-    <div class="cinema-frame">
-      <div class="cinema-bar">
-        <span style="font-family:var(--serif);">雨烬 · 概念分镜放映室</span>
-        <button type="button" class="sheet-close" id="btn-cinema-close">关闭</button>
-      </div>
-      <div class="cinema-stage" id="cinema-stage"></div>
-      <div class="cinema-controls">
-        <div class="timeline-wrap">
-          <div class="timeline-bg"><div class="timeline-fill" id="timeline-fill"></div></div>
-          <input type="range" class="timeline-range" id="timeline-range" min="0" max="5" step="1" value="0" />
-        </div>
-        <div class="ctrl-flex">
-          <div>
-            <button type="button" class="sheet-close" id="btn-cinema-play" style="padding-left:0;">暂停</button>
-            <span class="tabular" id="cinema-counter" style="margin-left:10px;">01 / 06</span>
+      <!-- 视图 A：好坏对立分屏对峙总览（左：破雨守望 善阵营 ｜ 右：门生永生会 恶阵营） -->
+      <div class="faction-view" id="view-clash">
+        <div class="clash-arena">
+          <!-- 左栏：善阵营（破雨守望 · 冰蓝） -->
+          <div class="clash-side side-good">
+            <div class="side-banner">
+              <div class="side-tag">破雨守望 · 善阵营</div>
+              <p class="side-motto">贫民区幸存与觉醒者 — 在黑雨吞没下城之前，守住最后一道微光。</p>
+            </div>
+            <div class="char-grid" id="grid-good"></div>
           </div>
-          <button type="button" class="sheet-close" id="btn-cinema-fs" style="padding-right:0;">全屏画面</button>
+
+          <!-- 中央动态撕裂对峙能量轴 -->
+          <div class="clash-divider" aria-hidden="true">
+            <div class="clash-bolt"></div>
+            <div class="clash-vs">VS</div>
+            <div class="clash-bolt"></div>
+          </div>
+
+          <!-- 右栏：恶阵营（门生永生会 · 暗金） -->
+          <div class="clash-side side-evil">
+            <div class="side-banner">
+              <div class="side-tag">门生永生会 · 恶阵营</div>
+              <p class="side-motto">富人区财阀与武装爪牙 — 下城在暴雨中焚毁，山顶的圆舞曲永不落幕。</p>
+            </div>
+            <div class="char-grid" id="grid-evil"></div>
+          </div>
         </div>
       </div>
+
+      <!-- 视图 B：失控深渊怪物谱系（母体巨兽 + 游荡尸全三阶） -->
+      <div class="faction-view" id="view-monsters" hidden>
+        <div class="monster-banner">
+          <div class="side-tag tag-monster">失控深渊 · 零号母体与病毒三阶演化</div>
+          <p class="side-motto">源自微观红细胞裂变的猩红灾厄，正在撕裂右下贫民区高架桥并驱动三阶游荡尸群。</p>
+        </div>
+        <div class="monster-grid" id="grid-monster"></div>
+      </div>
+
+      <!-- 视图 C：单角色 WebGL 3D 强力渲染检视舞台 -->
+      <div class="faction-view" id="view-stage" hidden>
+        <div class="stage-layout">
+          <!-- 左 58%：实时 WebGL 3D 发光底座 + 粒子 + 视差立绘舞台 -->
+          <div class="stage-canvas-wrap">
+            <div class="stage-gl-host" id="char-3d-stage"></div>
+            <div class="stage-controls-bar">
+              <div class="angle-pills" id="stage-angle-pills">
+                <button type="button" class="angle-btn angle-glb" data-angle="glb3d" id="btn-angle-glb" hidden>真 3D 雕刻模型</button>
+                <button type="button" class="angle-btn is-active" data-angle="front">全身正面</button>
+                <button type="button" class="angle-btn" data-angle="side">45° 侧面</button>
+                <button type="button" class="angle-btn" data-angle="back">全身背面</button>
+                <button type="button" class="angle-btn" data-angle="face">超清特写</button>
+                <button type="button" class="angle-btn" data-angle="sheet">完整四视图</button>
+              </div>
+              <span class="stage-drag-tip" id="stage-drag-tip">拖动可 360° 旋转 · 滚轮缩放检视</span>
+            </div>
+          </div>
+
+          <!-- 右 42%：角色强力档案与换装/演化控制 -->
+          <div class="stage-info" id="stage-info-panel">
+            <!-- 动态填充 -->
+          </div>
+        </div>
+        <!-- 底部全角色快速切换条 -->
+        <div class="stage-roster-strip" id="stage-roster-strip"></div>
+      </div>
     </div>
-  </div>
+  </section>
 
-  <div class="spatial-toast" id="spatial-toast" role="status" aria-live="polite"></div>
+  <!-- =========================================================================
+       概念原画与实景参考画廊 (#gallery-overlay)
+       ========================================================================= -->
+  <section class="overlay-modal" id="gallery-overlay" role="dialog" aria-modal="true" aria-label="概念原画画廊" hidden>
+    <div class="overlay-backdrop" data-close-overlay></div>
+    <div class="gallery-shell">
+      <header class="overlay-head">
+        <h2 class="overlay-title">雨烬 · 概念原画与双区实景档案</h2>
+        <button type="button" class="close-btn" data-close-overlay>返回三维世界 ✕</button>
+      </header>
+      <div class="gallery-grid" id="gallery-grid"></div>
+    </div>
+  </section>
 
-  <script src="js/config.js"></script>
-  <script src="js/data.js"></script>
-  <script src="js/api.js"></script>
-  <script src="js/poster.js"></script>
-  <script src="js/spatial-audio.js"></script>
-  <script src="js/webgl-raindrops.js"></script>
-  <script type="module" src="js/spatial-app.js"></script>
+  <!-- =========================================================================
+       IMAX 全屏暗房影院预告片弹窗 (#trailer-overlay)
+       ========================================================================= -->
+  <section class="overlay-modal" id="trailer-overlay" role="dialog" aria-modal="true" aria-label="雨烬电影级光追概念预告片" hidden>
+    <div class="overlay-backdrop" data-close-overlay></div>
+    <div class="trailer-shell">
+      <header class="overlay-head">
+        <div class="overlay-head-left">
+          <h2 class="overlay-title">《雨烬 RAIN EMBER》· Cycles OptiX 光追概念预告片</h2>
+          <span class="trailer-meta">Blender 5.2 · 混元 3D 雕刻高模 · AgX 电影调色</span>
+        </div>
+        <div class="trailer-head-actions">
+          <a class="nav-btn" href="assets/cinema/yujin_trailer.mp4" download="雨烬_RAIN_EMBER_电影预告片.mp4">下载原片 MP4</a>
+          <button type="button" class="close-btn" data-close-overlay>返回主世界 ✕</button>
+        </div>
+      </header>
+      <div class="trailer-player-wrap">
+        <video id="trailer-video" class="trailer-video" controls playsinline preload="metadata" poster="assets/cinema/hero_poster.webp">
+          <source src="assets/cinema/yujin_trailer.mp4" type="video/mp4" />
+        </video>
+      </div>
+    </div>
+  </section>
+
+  <!-- 悬浮提示吐司 -->
+  <div class="ember-toast" id="ember-toast" role="status" aria-live="polite"></div>
+
+  <script src="js/world-config.js"></script>
+  <script src="js/ember-audio.js"></script>
+  <script type="module" src="js/ember-app.js"></script>
 </body>
 </html>
