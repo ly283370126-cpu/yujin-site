@@ -14,7 +14,7 @@ window.YUJIN_CONFIG = {
     title: "雨烬",
     subtitle: "档案 01 · 末日暴雨视觉站",
     shareTagline: "雨烬 · 档案 01",
-    shareUrl: ""
+    shareUrl: "https://ly283370126-cpu.github.io/yujin-site/"
   },
 
   video: {
